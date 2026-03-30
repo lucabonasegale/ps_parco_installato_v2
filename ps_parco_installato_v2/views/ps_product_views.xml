@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         ACTION: Lista installazioni filtrata per prodotto
+         (deve stare PRIMA del form view che la referenzia)
+    ============================================================ -->
+    <record id="action_ps_installation_by_product" model="ir.actions.act_window">
+        <field name="name">Installazioni</field>
+        <field name="res_model">ps2.installation</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('product_id', '=', active_id)]</field>
+        <field name="context">{'default_product_id': active_id}</field>
+    </record>
+
+    <!-- ============================================================
+         PRODOTTO: Form View
+    ============================================================ -->
+    <record id="view_ps_product_form" model="ir.ui.view">
+        <field name="name">ps2.product.form</field>
+        <field name="model">ps2.product</field>
+        <field name="arch" type="xml">
+            <form string="Prodotto">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_ps_installation_by_product)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-server"
+                                context="{'default_product_id': active_id, 'search_default_product_id': active_id}">
+                            <field name="installation_count" widget="statinfo" string="Installazioni Attive"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Nome prodotto..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Descrizione del prodotto..."/>
+                    </group>
+                    <notebook>
+                        <page string="Moduli" name="modules">
+                            <field name="module_ids" widget="one2many">
+                                <list editable="bottom" default_order="sequence">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         PRODOTTO: List View
+    ============================================================ -->
+    <record id="view_ps_product_list" model="ir.ui.view">
+        <field name="name">ps2.product.list</field>
+        <field name="model">ps2.product</field>
+        <field name="arch" type="xml">
+            <list string="Prodotti">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="module_count" string="N° Moduli"/>
+                <field name="installation_count" string="Installazioni Attive"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         PRODOTTO: Kanban View
+    ============================================================ -->
+    <record id="view_ps_product_kanban" model="ir.ui.view">
+        <field name="name">ps2.product.kanban</field>
+        <field name="model">ps2.product</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="module_count"/>
+                <field name="installation_count"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_card oe_kanban_global_click"
+                             t-attf-style="border-top: 4px solid #{kanban_color(record.color.raw_value)}">
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title">
+                                    <div class="o_primary">
+                                        <strong><field name="name"/></strong>
+                                    </div>
+                                    <div class="o_secondary text-muted">
+                                        <field name="code"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content">
+                                <div class="row">
+                                    <div class="col-6 text-center">
+                                        <span class="o_stat_value"><field name="installation_count"/></span>
+                                        <span class="o_stat_text d-block text-muted small">Installazioni</span>
+                                    </div>
+                                    <div class="col-6 text-center">
+                                        <span class="o_stat_value"><field name="module_count"/></span>
+                                        <span class="o_stat_text d-block text-muted small">Moduli</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         PRODOTTO: Search View
+    ============================================================ -->
+    <record id="view_ps_product_search" model="ir.ui.view">
+        <field name="name">ps2.product.search</field>
+        <field name="model">ps2.product</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Attivi" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archiviati" name="archived" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         ACTION: Catalogo Prodotti
+    ============================================================ -->
+    <record id="action_ps_product" model="ir.actions.act_window">
+        <field name="name">Catalogo Prodotti</field>
+        <field name="res_model">ps2.product</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nessun prodotto ancora configurato
+            </p>
+            <p>Crea il tuo primo prodotto e aggiungici i moduli.</p>
+        </field>
+    </record>
+
+</odoo>

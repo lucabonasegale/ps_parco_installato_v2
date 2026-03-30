@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         ROOT MENU
+    ============================================================ -->
+    <menuitem id="menu_ps_parco_installato_root"
+              name="Parco Installato"
+              sequence="50"
+              web_icon="ps_parco_installato,static/description/icon.png"/>
+
+    <!-- ============================================================
+         DASHBOARD
+    ============================================================ -->
+    <menuitem id="menu_ps_dashboard"
+              name="Dashboard"
+              parent="menu_ps_parco_installato_root"
+              sequence="10"/>
+
+    <menuitem id="menu_ps_dashboard_graph"
+              name="Installazioni per Prodotto"
+              parent="menu_ps_dashboard"
+              action="action_ps_dashboard_graph"
+              sequence="10"/>
+
+    <menuitem id="menu_ps_dashboard_modules"
+              name="Distribuzione Moduli"
+              parent="menu_ps_dashboard"
+              action="action_ps_dashboard_modules"
+              sequence="20"/>
+
+    <!-- ============================================================
+         PARCO INSTALLATO
+    ============================================================ -->
+    <menuitem id="menu_ps_installazioni"
+              name="Installazioni"
+              parent="menu_ps_parco_installato_root"
+              sequence="20"/>
+
+    <menuitem id="menu_ps_all_installations"
+              name="Tutte le Installazioni"
+              parent="menu_ps_installazioni"
+              action="action_ps_installation"
+              sequence="10"/>
+
+    <menuitem id="menu_ps_by_partner"
+              name="Vista per Cliente"
+              parent="menu_ps_installazioni"
+              action="action_ps_installation_by_partner"
+              sequence="20"/>
+
+    <!-- ============================================================
+         STRUMENTI
+    ============================================================ -->
+    <menuitem id="menu_ps_tools"
+              name="Strumenti"
+              parent="menu_ps_parco_installato_root"
+              sequence="30"/>
+
+    <menuitem id="menu_ps_gap_analysis"
+              name="Gap Analysis"
+              parent="menu_ps_tools"
+              action="action_ps_gap_analysis_wizard"
+              sequence="10"/>
+
+              name="Importa da Excel"
+              parent="menu_ps_tools"
+              action="action_ps_import_wizard"
+              sequence="20"/>
+
+              name="Esporta in Excel"
+              parent="menu_ps_tools"
+              action="action_ps_export_wizard"
+              sequence="30"/>
+
+    <!-- ============================================================
+         CONFIGURAZIONE
+    ============================================================ -->
+    <menuitem id="menu_ps_config"
+              name="Configurazione"
+              parent="menu_ps_parco_installato_root"
+              sequence="90"/>
+
+    <menuitem id="menu_ps_products"
+              name="Catalogo Prodotti"
+              parent="menu_ps_config"
+              action="action_ps_product"
+              sequence="10"/>
+
+</odoo>

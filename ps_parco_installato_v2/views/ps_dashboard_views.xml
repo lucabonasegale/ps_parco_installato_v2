@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Dashboard = combinazione di Graph + Pivot nativi Odoo 17.
+        Per una dashboard più ricca (tile KPI, ecc.) si può estendere
+        nella Fase 2 con un client action OWL.
+    -->
+
+    <!-- ACTION: Dashboard grafico installazioni per prodotto -->
+    <record id="action_ps_dashboard_graph" model="ir.actions.act_window">
+        <field name="name">Dashboard – Installazioni per Prodotto</field>
+        <field name="res_model">ps2.installation</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="search_view_id" ref="view_ps_installation_search"/>
+    </record>
+
+    <!-- ACTION: Dashboard moduli (chi ha cosa) -->
+    <record id="action_ps_dashboard_modules" model="ir.actions.act_window">
+        <field name="name">Dashboard – Distribuzione Moduli</field>
+        <field name="res_model">ps2.installation.module</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="view_id" ref="view_ps_installation_module_pivot"/>
+    </record>
+
+</odoo>

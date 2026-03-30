@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         INSTALLAZIONE: Form View
+    ============================================================ -->
+    <record id="view_ps_installation_form" model="ir.ui.view">
+        <field name="name">ps2.installation.form</field>
+        <field name="model">ps2.installation</field>
+        <field name="arch" type="xml">
+            <form string="Installazione">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="active,trial,migrating,inactive"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="display_name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Cliente e Prodotto">
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                        </group>
+                        <group string="Canale e Stato">
+                            <field name="channel"/>
+                            <field name="swh_partner_id"
+                                   invisible="channel != 'swh'"/>
+                            <field name="version"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Date">
+                            <field name="date_start"/>
+                            <field name="date_end"
+                                   invisible="state != 'inactive'"/>
+                        </group>
+                        <group string="Riepilogo Moduli">
+                            <field name="active_module_count" readonly="1"/>
+                            <field name="total_module_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Note sull'installazione..."/>
+                    </group>
+                    <notebook>
+                        <page string="Moduli" name="modules">
+                            <field name="module_line_ids" widget="one2many">
+                                <list editable="bottom">
+                                    <field name="module_id"
+                                           domain="[('product_id','=',parent.product_id)]"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'active'"
+                                           decoration-muted="state == 'inactive'"/>
+                                    <field name="date_activated"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         INSTALLAZIONE: List View
+    ============================================================ -->
+    <record id="view_ps_installation_list" model="ir.ui.view">
+        <field name="name">ps2.installation.list</field>
+        <field name="model">ps2.installation</field>
+        <field name="arch" type="xml">
+            <list string="Installazioni" decoration-muted="state == 'inactive'">
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="channel"/>
+                <field name="swh_partner_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'trial'"
+                       decoration-info="state == 'migrating'"
+                       decoration-muted="state == 'inactive'"/>
+                <field name="version" optional="show"/>
+                <field name="active_module_count" string="Moduli Attivi"/>
+                <field name="date_start" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         INSTALLAZIONE: Search View
+    ============================================================ -->
+    <record id="view_ps_installation_search" model="ir.ui.view">
+        <field name="name">ps2.installation.search</field>
+        <field name="model">ps2.installation</field>
+        <field name="arch" type="xml">
+            <search string="Ricerca Installazioni">
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="swh_partner_id"/>
+                <!-- Filtri rapidi -->
+                <filter string="Attive" name="active" domain="[('state','=','active')]"/>
+                <filter string="Trial" name="trial" domain="[('state','=','trial')]"/>
+                <filter string="In Migrazione" name="migrating" domain="[('state','=','migrating')]"/>
+                <filter string="Non Attive" name="inactive" domain="[('state','=','inactive')]"/>
+                <separator/>
+                <filter string="Canale Diretto" name="direct" domain="[('channel','=','direct')]"/>
+                <filter string="Canale SWH" name="swh" domain="[('channel','=','swh')]"/>
+                <!-- Group by -->
+                <group expand="0" string="Raggruppa per">
+                    <filter string="Cliente" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Prodotto" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Canale" name="group_channel" context="{'group_by': 'channel'}"/>
+                    <filter string="Stato" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="SWH Partner" name="group_swh" context="{'group_by': 'swh_partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         INSTALLAZIONE: Pivot View (per analisi)
+    ============================================================ -->
+    <record id="view_ps_installation_pivot" model="ir.ui.view">
+        <field name="name">ps2.installation.pivot</field>
+        <field name="model">ps2.installation</field>
+        <field name="arch" type="xml">
+            <pivot string="Analisi Installazioni" disable_linking="0">
+                <field name="product_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="partner_id" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         INSTALLAZIONE: Graph View
+    ============================================================ -->
+    <record id="view_ps_installation_graph" model="ir.ui.view">
+        <field name="name">ps2.installation.graph</field>
+        <field name="model">ps2.installation</field>
+        <field name="arch" type="xml">
+            <graph string="Installazioni per Prodotto" type="bar">
+                <field name="product_id" type="row"/>
+                <field name="state" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         MODULO INSTALLATO: Pivot (gap analysis rapido)
+    ============================================================ -->
+    <record id="view_ps_installation_module_pivot" model="ir.ui.view">
+        <field name="name">ps2.installation.module.pivot</field>
+        <field name="model">ps2.installation.module</field>
+        <field name="arch" type="xml">
+            <pivot string="Moduli Installati">
+                <field name="product_id" type="row"/>
+                <field name="module_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="partner_id" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         ACTION: Parco Installato (tutte le installazioni)
+    ============================================================ -->
+    <record id="action_ps_installation" model="ir.actions.act_window">
+        <field name="name">Parco Installato</field>
+        <field name="res_model">ps2.installation</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_ps_installation_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nessuna installazione registrata
+            </p>
+            <p>Crea manualmente oppure importa da Excel.</p>
+        </field>
+    </record>
+
+    <!-- ACTION: Vista per cliente (raggruppata per partner) -->
+    <record id="action_ps_installation_by_partner" model="ir.actions.act_window">
+        <field name="name">Vista per Cliente</field>
+        <field name="res_model">ps2.installation</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_partner': 1, 'search_default_active': 1}</field>
+        <field name="search_view_id" ref="view_ps_installation_search"/>
+    </record>
+
+    <!-- ACTION: Analisi Moduli Installati (pivot moduli) -->
+    <record id="action_ps_installation_module_pivot" model="ir.actions.act_window">
+        <field name="name">Analisi Moduli</field>
+        <field name="res_model">ps2.installation.module</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="view_id" ref="view_ps_installation_module_pivot"/>
+    </record>
+
+</odoo>

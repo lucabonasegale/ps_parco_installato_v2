@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_ps_gap_analysis_wizard_form" model="ir.ui.view">
+        <field name="name">ps2.gap.analysis.wizard.form</field>
+        <field name="model">ps2.gap.analysis.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Gap Analysis">
+                <sheet>
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Gap Analysis</strong> – Identifica i clienti che mancano di un modulo o prodotto.
+                        Il risultato aprirà la lista dei partner corrispondenti, pronti per azioni commerciali.
+                    </div>
+
+                    <group string="Tipo di Analisi">
+                        <field name="analysis_type" widget="radio"/>
+                    </group>
+
+                    <group string="Parametri">
+                        <group>
+                            <field name="product_id"
+                                   required="analysis_type in ('missing_module', 'missing_product', 'no_active_modules')"/>
+                            <field name="module_id"
+                                   invisible="analysis_type != 'missing_module'"
+                                   required="analysis_type == 'missing_module'"/>
+                        </group>
+                        <group string="Filtri Aggiuntivi">
+                            <field name="channel_filter"/>
+                            <field name="swh_partner_id"
+                                   invisible="channel_filter != 'swh'"/>
+                        </group>
+                    </group>
+
+                    <!-- Suggerimento contestuale -->
+                    <div class="alert alert-light" role="status"
+                         invisible="analysis_type != 'missing_module'">
+                        💡 <em>Utile per campagne upsell: trova i clienti che hanno il prodotto
+                        ma non hanno ancora attivato un modulo aggiuntivo.</em>
+                    </div>
+                    <div class="alert alert-light" role="status"
+                         invisible="analysis_type != 'missing_product'">
+                        💡 <em>Utile per cross-sell: tra i tuoi clienti esistenti, chi non ha ancora
+                        questo prodotto?</em>
+                    </div>
+                    <div class="alert alert-light" role="status"
+                         invisible="analysis_type != 'no_active_modules'">
+                        💡 <em>Utile per individuare installazioni "vuote" da rivedere o riattivare.</em>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_run_analysis"
+                            type="object"
+                            string="🔍  Esegui Analisi"
+                            class="btn-primary"/>
+                    <button string="Annulla" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ps_gap_analysis_wizard" model="ir.actions.act_window">
+        <field name="name">Gap Analysis</field>
+        <field name="res_model">ps2.gap.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>
